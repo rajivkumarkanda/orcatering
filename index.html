@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catering App - Order Catering, Restaurants & Driver Jobs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:#f7f8f7;color:#222;padding-bottom:84px}
+.top{background:#145a1e;color:#fff;text-align:center;padding:10px;font-weight:700}
+.hero{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("pizza04.jpg") center/cover;color:#fff;text-align:center;padding:56px 18px}
+.hero h1{font-size:clamp(30px,6vw,52px)}.hero p{margin:12px auto 20px;max-width:640px}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px}
+.search{width:100%;padding:15px;border:2px solid #ddd;border-radius:999px;font-size:16px;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.chip{border:2px solid #145a1e;color:#145a1e;background:#fff;padding:8px 15px;border-radius:999px;font-weight:700;cursor:pointer}.chip.on{background:#145a1e;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.card img{width:100%;height:170px;object-fit:cover}.info{padding:16px}.info p{color:#555;font-size:14px;margin:6px 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.btn{background:#145a1e;color:#fff;border:0;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-size:15px}
+.btn.red{background:#c81e1e}.btn.white{background:#fff;color:#145a1e}
+.view{display:none}.view.on{display:block}
+.box{background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(0,0,0,.08);max-width:640px;margin:auto}
+.box input,.box select,.box textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:grid;grid-template-columns:repeat(4,1fr);z-index:9}
+.tabs button{background:none;border:0;padding:13px 4px;font-size:15px;font-weight:700;cursor:pointer;color:#555}.tabs button.on{color:#145a1e;border-top:3px solid #145a1e}
+.cartbar{position:fixed;bottom:58px;left:14px;right:14px;background:#c81e1e;color:#fff;border-radius:14px;padding:15px;display:none;justify-content:space-between;font-weight:800;cursor:pointer;z-index:9}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:16px 0}.stat div{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.06)}.stat b{font-size:28px;color:#145a1e;display:block}
+.msg{color:#145a1e;font-weight:700;margin-top:12px;min-height:22px}
+</style></head><body>
+<div class="top">Catering for offices, parties & weddings — restaurants, guests & drivers in one app</div>
+
+<section class="view on" id="v-order">
+<div class="hero"><h1>Order Catering, Easy.</h1><p>Pick a restaurant, choose a package, tell us date and guests. We bring the food to you.</p><button class="btn white" onclick="document.getElementById('list').scrollIntoView({behavior:'smooth'})">See Restaurants</button></div>
+<main class="wrap" id="list">
+<input class="search" id="q" placeholder="Search pizza, Indian, Mexican, sandwiches..." oninput="render()">
+<div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+<div class="box" id="checkout" style="margin-top:26px;display:none"><h2>Your Catering Order</h2><p id="cartText" style="margin:10px 0"></p>
+<label>Date</label><input type="date" id="date"><label>Time</label><input type="time" id="time">
+<label>How many guests?</label><input type="number" id="guests" value="20" min="1">
+<label>Your name</label><input id="name" placeholder="Full name"><label>Phone</label><input id="phone" placeholder="(510) 555-0100">
+<label>Delivery address</label><input id="addr" placeholder="Street, city, ZIP">
+<button class="btn" style="width:100%" onclick="place()">Place Order</button><div class="msg" id="omsg"></div></div>
+</main></section>
+
+<section class="view" id="v-rest"><main class="wrap"><div class="box"><h2>Restaurants: Join Free</h2><p style="margin:10px 0;color:#555">Add your restaurant and catering packages. Guests order, drivers deliver, you cook.</p>
+<label>Restaurant name</label><input id="rname" placeholder="Your restaurant"><label>City</label><input id="rcity" placeholder="Fremont, CA">
+<label>Food type</label><select id="rcuisine"><option>Pizza</option><option>Indian</option><option>Mexican</option><option>Sandwiches</option><option>Chinese</option><option>BBQ</option></select>
+<label>First package</label><input id="rpkg" placeholder="Office Lunch - serves 20"><label>Package price $</label><input id="rprice" type="number" placeholder="189">
+<button class="btn" style="width:100%" onclick="joinRest()">Add My Restaurant</button><div class="msg" id="rmsg"></div></div></main></section>
+
+<section class="view" id="v-driver"><main class="wrap"><h2 style="text-align:center">Driver Jobs Near You</h2>
+<div class="stat"><div><b id="jobs">3</b>open jobs</div><div><b>$25+</b>per delivery</div><div><b>Same day</b>pay option</div></div>
+<div class="grid" id="jobgrid"></div>
+<div class="box" style="margin-top:24px"><h2>Join as a Driver</h2><label>Your name</label><input id="dname"><label>Phone</label><input id="dphone"><label>Your car</label><input id="dcar" placeholder="Toyota Camry">
+<button class="btn" style="width:100%" onclick="document.getElementById('dmsg').textContent='Welcome! We will text you when a delivery job is near you.'">Join as Driver</button><div class="msg" id="dmsg"></div></div></main></section>
+
+<section class="view" id="v-profit"><main class="wrap"><h2 style="text-align:center">My Profit</h2>
+<div class="stat"><div><b id="pOrders">0</b>orders</div><div><b id="pSales">$0</b>food sales</div><div><b id="pProfit">$0</b>my commission</div></div>
+<div class="box"><h3>How the money works</h3><p style="margin:12px 0;line-height:1.7">Guest pays food price + $25 delivery fee.<br>• <b>You keep 15% commission</b> of the food price.<br>• Driver gets the $25 delivery fee.<br>• Restaurant gets the rest.<br><br>Example: $200 food order = <b>$30 profit for you</b>, $25 to driver, $170 to restaurant.</p>
+<label>Commission %</label><input id="comm" type="number" value="15" min="0" max="50" onchange="profit()"></div></main></section>
+
+<div class="cartbar" id="cartbar" onclick="showCheckout()"><span id="cartCount"></span><span id="cartTotal"></span></div>
+<nav class="tabs">
+<button class="on" data-v="order" onclick="tab(this)">🍽 Order</button>
+<button data-v="rest" onclick="tab(this)">🏪 Restaurant</button>
+<button data-v="driver" onclick="tab(this)">🚗 Driver</button>
+<button data-v="profit" onclick="tab(this)">💰 My Profit</button></nav>
+
+<script>
+let rests=[
+{name:"Bay Area Pizza House",city:"Fremont",cuisine:"Pizza",img:"pizza04.jpg",pkg:"Office Pizza Lunch - serves 15-20",price:189,rating:"4.8"},
+{name:"Curry House",city:"Union City",cuisine:"Indian",img:"pizza06.jpg",pkg:"Butter Chicken Party Tray - serves 20",price:219,rating:"4.9"},
+{name:"Taco Fiesta",city:"Hayward",cuisine:"Mexican",img:"pizza02.jpg",pkg:"Taco Bar - serves 25",price:249,rating:"4.7"},
+{name:"Deli Fresh",city:"Newark",cuisine:"Sandwiches",img:"pizza03.jpg",pkg:"Sandwich Box Lunch - serves 15",price:159,rating:"4.8"},
+{name:"Golden Wok",city:"Fremont",cuisine:"Chinese",img:"pizza07.jpg",pkg:"Family Noodle Feast - serves 20",price:199,rating:"4.6"},
+{name:"Smoke & Fire BBQ",city:"San Jose",cuisine:"BBQ",img:"pizza05.jpg",pkg:"BBQ Platter - serves 30",price:329,rating:"4.9"}];
+let jobs=[{from:"Bay Area Pizza House, Fremont",to:"Office park, Newark",pay:25,when:"Today 11:30 AM"},{from:"Curry House, Union City",to:"Home party, Fremont",pay:30,when:"Today 5:00 PM"},{from:"Taco Fiesta, Hayward",to:"School, San Leandro",pay:25,when:"Tomorrow 12:00 PM"}];
+let cart=[],orders=0,sales=0,filter="All";
+const cuisines=["All","Pizza","Indian","Mexican","Sandwiches","Chinese","BBQ"];
+document.getElementById("chips").innerHTML=cuisines.map(c=>`<button class="chip ${c=='All'?'on':''}" onclick="setFilter('${c}',this)">${c}</button>`).join("");
+function setFilter(c,el){filter=c;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));el.classList.add("on");render()}
+function render(){let q=document.getElementById("q").value.toLowerCase();
+document.getElementById("grid").innerHTML=rests.filter(r=>(filter=="All"||r.cuisine==filter)&&(r.name+r.cuisine+r.city).toLowerCase().includes(q)).map((r,i)=>`
+<article class="card"><img src="${r.img}" alt="${r.name}"><div class="info"><h3>${r.name}</h3><p>⭐ ${r.rating} • ${r.cuisine} • ${r.city}<br>${r.pkg}</p><div class="row"><span>$${r.price}</span><button class="btn" onclick="add(${i})">Add +</button></div></div></article>`).join("")||"<p>No restaurant found. Try another search.</p>"}
+function add(i){cart.push(rests[i]);let total=cart.reduce((s,r)=>s+r.price,0)+25;
+let bar=document.getElementById("cartbar");bar.style.display="flex";
+document.getElementById("cartCount").textContent=cart.length+" package(s) in cart";
+document.getElementById("cartTotal").textContent="Total $"+total+" → Checkout"}
+function showCheckout(){let total=cart.reduce((s,r)=>s+r.price,0);
+document.getElementById("checkout").style.display="block";
+document.getElementById("cartText").innerHTML=cart.map(r=>"• "+r.name+" — "+r.pkg+" ($"+r.price+")").join("<br>")+`<br><br><b>Food $${total} + Delivery $25 = $${total+25}</b>`;
+document.getElementById("checkout").scrollIntoView({behavior:"smooth"})}
+function place(){if(!cart.length)return;let total=cart.reduce((s,r)=>s+r.price,0);orders++;sales+=total;
+document.getElementById("omsg").textContent="Order sent! The restaurant will call you to confirm. Pay on delivery.";
+cart=[];document.getElementById("cartbar").style.display="none";profit()}
+function joinRest(){let n=document.getElementById("rname").value;if(!n)return;
+rests.unshift({name:n,city:document.getElementById("rcity").value||"Bay Area",cuisine:document.getElementById("rcuisine").value,img:"pizza01.jpg",pkg:document.getElementById("rpkg").value||"Catering Package",price:+document.getElementById("rprice").value||199,rating:"New"});
+document.getElementById("rmsg").textContent="Done! "+n+" is now live on the Order tab.";render()}
+function renderJobs(){document.getElementById("jobgrid").innerHTML=jobs.map(j=>`<article class="card"><div class="info"><h3>$${j.pay} delivery</h3><p>${j.when}<br>From: ${j.from}<br>To: ${j.to}</p><button class="btn" onclick="this.textContent='Job taken ✓';this.disabled=true">Take This Job</button></div></article>`).join("")}
+function profit(){let c=+document.getElementById("comm").value||15;
+document.getElementById("pOrders").textContent=orders;
+document.getElementById("pSales").textContent="$"+sales;
+document.getElementById("pProfit").textContent="$"+Math.round(sales*c/100)}
+function tab(el){document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));el.classList.add("on");
+document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+document.getElementById("v-"+el.dataset.v).classList.add("on");window.scrollTo({top:0,behavior:"smooth"})}
+render();renderJobs();profit();
+</script></body></html>
